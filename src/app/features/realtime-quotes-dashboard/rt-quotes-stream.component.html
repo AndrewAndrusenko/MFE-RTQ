@@ -1,7 +1,7 @@
 @let connectionState = (this.wssCore.connectionState$ | async) ?? "disconnected";
 @let isStreamActive = (this.wssCore.streamActive$ | async) ?? false;
 @let connectionRepeat = this.wssCore.connectionRepeat$ | async;
-@let userData = this.authService.userData$ | async;
+@let userData = this.shellUserData();
 @let networkLatency = this.wssCore.networkLatency$ | async;
 
 <button
@@ -63,7 +63,6 @@
 
         <button
           class="button-icon size-m outline-button mng-panel__header__user_button"
-          [matMenuTriggerFor]="menu"
           data-testid="mng-panel__header__user_button"
         >
           <span class="desktop">
@@ -72,25 +71,7 @@
           <span class="mobile">
             {{ userData?.userId ? "User" : "" }}
           </span>
-          <mat-icon prefix>more_vert</mat-icon>
         </button>
-
-        <mat-menu #menu="matMenu">
-          <button
-            mat-menu-item
-            (click)="logOut(false)"
-          >
-            <mat-icon>logout</mat-icon>
-            <span>Log Out</span>
-          </button>
-          <button
-            mat-menu-item
-            (click)="logOut(true)"
-          >
-            <mat-icon>login</mat-icon>
-            <span>LogIn/SignUp</span>
-          </button>
-        </mat-menu>
       </summary>
       <section class="mng-panel__ui">
         <button

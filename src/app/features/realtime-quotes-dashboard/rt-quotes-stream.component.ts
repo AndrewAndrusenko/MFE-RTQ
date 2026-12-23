@@ -4,8 +4,6 @@ import { debounceTime, map, Observable, startWith, switchMap, take } from 'rxjs'
 import { QuotesDataService } from './data-access/quotes-data.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AppStorage, StorageService, StorageType } from '../../core/storage.service';
-import { AuthService } from '../../core/auth.service';
-import { SnacksService } from '../../shared/snacks.service';
 import { ConfigService } from '../../core/config.service';
 import { IRate } from '../../core/websocket.types';
 import { WebSocketService } from '../../core/websocket.service';
@@ -22,6 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { AUTH_SESSION } from '@mfe/contracts';
 @Component({
   selector: 'app-rt-quotes-stream',
   templateUrl: './rt-quotes-stream.component.html',
@@ -49,10 +48,9 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
   providers: [WebSocketService, QuotesDataService],
 })
 export class RealTimeQuotesStreamComponent {
+  public shellUserData = inject(AUTH_SESSION).userData
   private readonly CONFIG = inject(ConfigService).ENV_CONFIG;
-  private snack = inject(SnacksService);
   private appStorage: AppStorage = inject(StorageService).storage(StorageType.IndexDB);
-  public authService = inject(AuthService);
   public wssCore = inject(WebSocketService);
   public quotesService = inject(QuotesDataService);
 
@@ -80,12 +78,12 @@ export class RealTimeQuotesStreamComponent {
   });
 
   ngOnInit(): void {
-    this.authService.httpGetUserData().pipe(take(1)).subscribe();
     this.appStorage
       .getStorageData('custom-filter')
       .pipe(take(1))
       .subscribe((filters) => {
-        this.savedFilters.set((filters as { code: string; filter: string[] }).filter);
+        console.log('filters',filters )
+        filters? this.savedFilters.set((filters as { code: string; filter: string[] }).filter) :null;
       });
   }
   manageStream() {
@@ -153,14 +151,5 @@ export class RealTimeQuotesStreamComponent {
       .setStorageData('filterList', { code: 'custom-filter', filter: this.savedFilters() })
       .pipe(take(1))
       .subscribe();
-  }
-  logOut(loginAgain: boolean) {
-    this.authService
-      .logOut(this.authService.userData.userId)
-      .pipe(take(1))
-      .subscribe((res) => {
-        res && loginAgain ? (window.location.href = this.CONFIG.AUTH_SERVER_UI_ADDRESS) : null;
-        res === false ? this.snack.openSnack('Logout error', 'Okay', 'error-snackBar') : null;
-      });
   }
 }
