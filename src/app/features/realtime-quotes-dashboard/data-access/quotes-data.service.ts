@@ -10,14 +10,14 @@ import {
   tap,
 } from 'rxjs/operators';
 import { BehaviorSubject, Subject, timer } from 'rxjs';
-import { SnacksService } from '../../../shared/snacks.service';
 import { ConfigService } from '../../../core/config.service';
 import { WebSocketService } from '../../../core/websocket.service';
 import { IRate } from '../../../core/websocket.types';
+import { MFE_EVENT_BUS } from '@mfe/contracts';
 @Injectable()
 export class QuotesDataService {
   //Service to handle data
-  private readonly snacksService = inject(SnacksService);
+  private readonly eventBus = inject(MFE_EVENT_BUS);
   private readonly CONFIG = inject(ConfigService).ENV_CONFIG;
   private readonly wssCore = inject(WebSocketService)
   //Quotes data stream
@@ -70,9 +70,20 @@ export class QuotesDataService {
         this.wssCore.streamActive !== isActive ? this.wssCore.setStreamActive(isActive) : null;
         if (isActive === false) {
           const errMsg = `Warning: There has been no new quote for ${this.CONFIG.STREAM_TIMEOUT / 1000} sec...`;
-          this.snacksService.openSnack(errMsg, 'Okay', 'error-snackBar');
+          this.eventBus.emit({type:'SHOW_SNACK', payload: {
+            message: errMsg,
+            buttonName: 'Okay',
+            panelClass: 'error-snackBar'
+          }});
         } else {
-          this.snacksService.openSnack('Stream is up and runnig', 'Okay', 'success-snackBar');
+          this.eventBus.emit({
+            type:'SHOW_SNACK',
+            payload: {
+              message:'Stream is up and runnig',
+              buttonName:'Okay',
+              panelClass:'success-snackBar'
+            }
+          })
         }
       });
   }

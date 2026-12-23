@@ -1,4 +1,5 @@
-import { TButtonName } from "../shared/snacks.service"
+import { TButtonName } from "@mfe/contracts"
+
 export interface IErrorHandler {
   code:number,
   messageToUI:string,
