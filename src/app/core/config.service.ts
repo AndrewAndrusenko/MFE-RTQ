@@ -27,9 +27,7 @@ const DEFFULT_CONFIG:IConfigFile = {
   "BUFFER_TIME_DEFAULT":500,
   "MIN_BUFFER_TIME":5
 }
-@Injectable({
-  providedIn:'root'
-})
+@Injectable()
 export class ConfigService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT)

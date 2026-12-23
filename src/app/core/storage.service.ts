@@ -99,9 +99,7 @@ export class AppStorage {
     return this.strategy.deleteData(key);
   }
 }
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class StorageService {
   private readonly indexDBservice =inject(NgxIndexedDBService);
   private readonly cookiesService = inject (CookieService)
