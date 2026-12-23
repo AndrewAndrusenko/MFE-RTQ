@@ -12,17 +12,17 @@ import {
   ignoreElements,
 } from 'rxjs/operators';
 import { BehaviorSubject, EMPTY, merge, MonoTypeOperatorFunction, Observable, of, Subject, timer } from 'rxjs';
-import { SnacksService } from '../shared/snacks.service';
-import { JwtHandlerService } from './jwt.service';
 import { ConfigService } from './config.service';
 import { IRate, IServerCommand, TConnectionStatus, TwsServerResponse } from './websocket.types';
 import { IErrorHandler, SERVER_ERRORS } from './error-codes-maps';
+import { AUTH_SESSION } from '@mfe/contracts';
+import { MFE_EVENT_BUS } from '@mfe/contracts';
 
 @Injectable()
 export class WebSocketService {
   //Service to handle data
-  private readonly snacksService = inject(SnacksService);
-  private readonly jwtService = inject(JwtHandlerService);
+  private readonly shellAuthService = inject(AUTH_SESSION);
+  private readonly eventBus = inject(MFE_EVENT_BUS);
   private readonly CONFIG = inject(ConfigService).ENV_CONFIG
   private wsServer$: WebSocketSubject<TwsServerResponse> | undefined = undefined;
   //WSS connection status for UI
@@ -89,7 +89,11 @@ export class WebSocketService {
   public disconnectServer(error?: IErrorHandler, errorCode?: number) {
     if (error?.errmsgIgnore === false) {
       let message = error?.messageToUI || 'Unknown connection error';
-      this.snacksService.openSnack(`Error code:${errorCode}. ${message} `, 'Okay', 'error-snackBar');
+      this.eventBus.emit({type:'SHOW_SNACK', payload: {
+        message:`Error code:${errorCode}. ${message} `,
+        buttonName: 'Okay',
+        panelClass: 'error-snackBar'
+      }})
     }
     this.destroyStreams$.next();
     if (this.wsServer$) {
@@ -120,6 +124,7 @@ export class WebSocketService {
       this.closeConnectionErrorCode = null;
     }
     const retryDelay = () => {
+      this._connectionState$.value === 'connected'? retryAttemptNum = 0 : null
       retryAttemptNum++;
       const errorCode = this.closeConnectionErrorCode || 503;
       const error = SERVER_ERRORS.get(errorCode)!;
@@ -131,7 +136,7 @@ export class WebSocketService {
       //JWT has been expired
       if (error?.authErr) {
         this.pingStartTime = 0;
-        return this.jwtService.refreshTokenAndWait$().pipe(
+        return this.shellAuthService.refreshToken().pipe(
           switchMap((done) => {
             if (done) {
               reconnectStateShare();
