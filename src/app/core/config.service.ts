@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { DOCUMENT, inject, Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { catchError, map, Observable, of, take, tap } from "rxjs";
 interface IConfigFile {
   "production": boolean,
@@ -30,15 +30,15 @@ const DEFFULT_CONFIG:IConfigFile = {
 @Injectable()
 export class ConfigService {
   private readonly http = inject(HttpClient);
-  private readonly document = inject(DOCUMENT)
   private _ENV_CONFIG:IConfigFile = DEFFULT_CONFIG 
   get ENV_CONFIG() {return this._ENV_CONFIG}
   public loadConfigFile():Observable<boolean> {
     console.log('Loading config data from file: env.config.prod.json')
-    let configURL = new URL('env.config.prod.json', this.document.baseURI).href
+    let configURL = new URL('env.config.prod.json', import.meta.url).href
     return this.http.get<IConfigFile>(configURL).pipe(
       take(1),
       tap(res=>this._ENV_CONFIG = res),
+      tap(rtq=>console.log('rtq',rtq )),
       map(()=>true),
       catchError(()=>{
         console.error ('Error: ConfigService has not managed to load env.config.prod.json. Instead applied default config data')

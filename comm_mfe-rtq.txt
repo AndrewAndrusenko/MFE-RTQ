@@ -27,3 +27,8 @@ refactor(websocket service)
   * refresh token requests are wired to the exposed shell service methods
   * notifications refactored to emit requests into new global event bus
   * fix - retry attempts counter resets on connected status
+
+25/12/26
+fix(runtime config)
+  * fixed/refactored loading runtime config inside mfe architecture. resolved block is being used in the routes to ensure async loading config before app init
+  * http get config file updated with mfe meta data to load the file from the correct source
